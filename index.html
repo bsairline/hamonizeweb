@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="showroom">
+  <title>HAMONIZE — 소버린 AI 오케스트레이션 플랫폼</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Showroom style tokens */
+      --background: #fbfbfd;
+      --surface-pure: #ffffff;
+      --surface-container-low: #f5f5f7;
+      --surface-container: #e8e8ed;
+      --surface-container-high: #dcdce1;
+
+      --on-surface: #1d1d1f;
+      --on-surface-variant: #6e6e73;
+
+      --outline: #d2d2d7;
+      --outline-variant: #e5e5ea;
+
+      --primary: #006bd6;
+      --on-primary: #ffffff;
+      --primary-container: #e8f1fd;
+      --on-primary-container: #0058b0;
+      --secondary: #bf4800;
+      --tertiary: #1d1d1f;
+      --error: #d70015;
+      --on-error: #ffffff;
+
+      --data-1: #006bd6;
+      --data-2: #bf4800;
+      --data-3: #248a3d;
+      --data-4: #8944ab;
+      --data-context: #aeaeb2;
+
+      /* 2. Korean-first font configuration */
+      --font-headline: 'Noto Sans KR', 'Inter Tight', sans-serif;
+      --font-body: 'Noto Sans KR', 'Inter', sans-serif;
+      --font-label: 'Noto Sans KR', 'Inter', sans-serif;
+
+      /* Shape */
+      --rounded: 9999px;
+      --rounded-md: 0.75rem;
+      --rounded-lg: 1.25rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --headline-tracking: -0.02em;
+      --figure-tracking: -0.02em;
+      --tile-shadow-hover: 0 8px 28px rgb(0 0 0 / 0.08);
+      --focus-ring: 0 0 0 3px rgb(0 107 214 / 0.25);
+
+      /* 3. Shared semantic, scale, spacing & motion tokens */
+      --positive: #248a3d;
+      --positive-container: #eaf6ed;
+      --warning: #bf4800;
+      --warning-container: #fff2eb;
+      --error-container: #fdebec;
+      --focus: var(--primary);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2rem, 1.35rem + 2.4vw, 3rem);
+      --headline-size: clamp(1.5rem, 1.2rem + 1.3vw, 2.125rem);
+      --subhead-size: clamp(1.125rem, 1.04rem + 0.35vw, 1.3125rem);
+      --body-size: clamp(1rem, 0.96rem + 0.16vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin-inline: auto;
+      padding-inline: var(--space-lg);
+    }
+
+    .container * { min-width: 0; }
+
+    /* Top Header */
+    .site-header {
+      background-color: var(--surface-pure);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      min-height: 4.5rem;
+      flex-wrap: wrap;
+      padding-block: var(--space-sm);
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding-inline: var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-link:hover {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+
+    .nav-link.nav-cta {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      margin-left: var(--space-xs);
+    }
+
+    .nav-link.nav-cta:hover {
+      background-color: var(--on-primary-container);
+      color: var(--on-primary);
+    }
+
+    /* Section Bands */
+    .band {
+      padding-block: var(--space-2xl);
+      background-color: var(--background);
+    }
+
+    .band.alt {
+      background-color: var(--surface-container-low);
+    }
+
+    .band.pure {
+      background-color: var(--surface-pure);
+    }
+
+    /* Typography & Section Headers */
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--secondary);
+      margin-bottom: var(--space-sm);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 46rem;
+      margin-inline: auto;
+      margin-bottom: var(--space-xl);
+    }
+
+    .section-header h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: var(--headline-tracking);
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md);
+    }
+
+    .section-header .lede {
+      font-size: 1.0625rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.65;
+    }
+
+    /* Compact Bulleted List (개조식) */
+    .compact-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .compact-list li {
+      position: relative;
+      padding-left: var(--space-md);
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+    }
+
+    .compact-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.6em;
+      width: 5px;
+      height: 5px;
+      border-radius: var(--rounded-full);
+      background-color: var(--primary);
+    }
+
+    .compact-list li strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Pills & Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      border: 0;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--on-primary-container);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background-color: var(--surface-pure);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-container-low);
+    }
+
+    /* Section 1: Intro + Pure Left Workspace Image Viewer */
+    .hero-band {
+      padding-block: var(--space-xl) var(--space-2xl);
+      background-color: var(--surface-pure);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+
+    /* Pure Image Viewer (No complex text, no internal cards, no mockup UI buttons) */
+    .workspace-viewer {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .workspace-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      letter-spacing: 0;
+      margin: 0;
+    }
+
+    .image-stage {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-sm);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .image-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+      border-radius: var(--rounded-md);
+    }
+
+    .image-stage img.is-active {
+      display: block;
+    }
+
+    .screen-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .screen-btn {
+      flex: 1 1 0;
+      min-width: 84px;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background-color: var(--surface-pure);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .screen-btn:hover {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+
+    .screen-btn[aria-pressed="true"] {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      box-shadow: none;
+    }
+
+    .hero-copy {
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+
+    .hero-copy h1 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: var(--headline-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .hero-copy .hero-lede {
+      font-size: 1.0625rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.65;
+    }
+
+    .hero-highlights {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+      margin-top: var(--space-xs);
+    }
+
+    .text-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--primary);
+      font-weight: 500;
+      font-size: 0.9375rem;
+      padding-inline: var(--space-xs);
+    }
+
+    .text-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Section 2: LLM Change & Upgrade (NO right-side image) */
+    .llm-panel {
+      background-color: var(--surface-pure);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-xl);
+    }
+
+    .llm-selector-box {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+      padding-bottom: var(--space-xl);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .llm-choice-col {
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+
+    .llm-choice-label {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs);
+    }
+
+    .llm-option-btn {
+      width: 100%;
+      min-height: 56px;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded-md);
+      border: 1px solid var(--outline);
+      background-color: var(--background);
+      color: var(--on-surface);
+      text-align: left;
+      font-weight: 500;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .llm-option-btn:hover {
+      background-color: var(--surface-container-low);
+    }
+
+    .llm-option-btn[aria-pressed="true"] {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+      font-weight: 600;
+    }
+
+    .llm-option-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--surface-pure);
+      color: var(--on-surface-variant);
+      flex-shrink: 0;
+    }
+
+    .llm-option-btn[aria-pressed="true"] .llm-option-badge {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .llm-detail-card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-md);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+
+    .llm-detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .llm-detail-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      background-color: var(--positive-container);
+      color: var(--positive);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    .llm-pillars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .pillar-item {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-md);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+
+    .pillar-item h3 {
+      font-family: var(--font-headline);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Section 3: References (6 Clients + Right 4-Image Switcher) */
+    .references-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .client-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .client-card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .client-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--tile-shadow-hover);
+    }
+
+    .client-sector {
+      display: inline-block;
+      width: fit-content;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .client-card h3 {
+      font-family: var(--font-headline);
+      font-size: 1.0625rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .reference-viewer {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .reference-viewer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .reference-viewer-head h3 {
+      font-family: var(--font-headline);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .reference-viewer .image-stage {
+      background-color: var(--surface-pure);
+    }
+
+    /* Section 4: 6 Core Differentiating Features */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .feature-card {
+      background-color: var(--surface-pure);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--tile-shadow-hover);
+    }
+
+    .feature-img-box {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-md);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-xs);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .feature-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .feature-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .feature-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .feature-card h3 {
+      font-family: var(--font-headline);
+      font-size: 1.0625rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Section 5: Security & Real-time Monitoring (NO left-side image area) */
+    .security-pillars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+
+    .security-card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+
+    .security-card-head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--primary);
+    }
+
+    .security-card-head h3 {
+      font-family: var(--font-headline);
+      font-size: 1.0625rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .governance-console {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .console-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-md);
+    }
+
+    .console-tab-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background-color: var(--surface-pure);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .console-tab-btn[aria-selected="true"] {
+      background-color: var(--tertiary);
+      color: var(--background);
+      border-color: var(--tertiary);
+    }
+
+    .console-panel {
+      display: none;
+    }
+
+    .console-panel.is-active {
+      display: block;
+    }
+
+    .monitor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .monitor-tile {
+      background-color: var(--surface-pure);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .monitor-tile-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .monitor-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background-color: var(--positive);
+      flex-shrink: 0;
+    }
+
+    .monitor-tile p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+
+    .policy-sim {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .policy-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .policy-preset-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background-color: var(--surface-pure);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .policy-preset-btn[aria-pressed="true"] {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .policy-result-box {
+      background-color: var(--surface-pure);
+      border-radius: var(--rounded-md);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      border-left: 4px solid var(--primary);
+    }
+
+    .policy-result-box.is-blocked {
+      border-left-color: var(--error);
+    }
+
+    .policy-result-box.is-masked {
+      border-left-color: var(--warning);
+    }
+
+    .policy-result-box.is-allowed {
+      border-left-color: var(--positive);
+    }
+
+    .policy-verdict {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+
+    .policy-detail {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Section 6: Contact Us Form */
+    .contact-card {
+      max-width: 720px;
+      margin-inline: auto;
+      background-color: var(--surface-pure);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .contact-form {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .form-field {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+
+    .form-field label {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .form-field input,
+    .form-field textarea {
+      width: 100%;
+      padding: 0.75rem var(--space-md);
+      border-radius: var(--rounded-md);
+      border: 1px solid var(--outline);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      transition: box-shadow var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .form-field input {
+      min-height: 46px;
+    }
+
+    .form-field input:focus,
+    .form-field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+    }
+
+    .form-field input[aria-invalid="true"],
+    .form-field textarea[aria-invalid="true"] {
+      border-color: var(--error);
+    }
+
+    .field-error {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--error);
+      min-height: 1.2em;
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+      margin-top: var(--space-xs);
+    }
+
+    .form-helper {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .contact-success {
+      display: none;
+      background-color: var(--positive-container);
+      border-radius: var(--rounded-md);
+      padding: var(--space-lg);
+      gap: var(--space-sm);
+    }
+
+    .contact-success.is-visible {
+      display: grid;
+    }
+
+    .contact-success h3 {
+      margin: 0;
+      font-size: 1.0625rem;
+      color: var(--positive);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .contact-success p {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+
+    /* Footer */
+    .site-footer {
+      background-color: var(--surface-pure);
+      border-top: 1px solid var(--outline-variant);
+      padding-block: var(--space-xl);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-lg);
+      flex-wrap: wrap;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .footer-brand {
+      font-family: var(--font-headline);
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--on-surface);
+    }
+
+    .footer-copy {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .footer-links a:hover {
+      color: var(--primary);
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+
+    .reveal.is-revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .llm-selector-box,
+      .references-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding-inline: var(--space-md);
+      }
+      .band {
+        padding-block: var(--space-xl);
+      }
+      .llm-panel,
+      .governance-console,
+      .contact-card {
+        padding: var(--space-lg);
+      }
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+      .nav-link {
+        padding-inline: var(--space-sm);
+        font-size: 0.875rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+
+  <!-- 최상단 헤더: 좌측 텍스트 로고 'HAMONIZE', 우측 대메뉴 3개 -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-wordmark">HAMONIZE</a>
+      <nav class="main-nav" aria-label="주 메뉴">
+        <a href="#intro" class="nav-link">소개</a>
+        <a href="#features" class="nav-link">6가지 핵심기능</a>
+        <a href="#contact" class="nav-link nav-cta">Contact Us</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. 첫 번째 섹션: 좌측 순수 이미지 뷰어(4화면 전환) & 우측 플랫폼 소개 -->
+    <section id="intro" class="hero-band" aria-labelledby="intro-heading">
+      <div class="container hero-grid">
+
+        <!-- 좌측: HAMONIZE Workspace 순수 이미지 뷰어 (복잡한 텍스트/내부 카드/목업 버튼 없음) -->
+        <div class="workspace-viewer">
+          <p class="workspace-label">HAMONIZE Workspace</p>
+          <div class="image-stage">
+            <!-- 실제 화면 캡처 이미지 적용 시 아래 4개 img 태그의 src 경로만 수정하세요 -->
+            <img
+              class="workspace-img is-active"
+              data-workspace-screen="1"
+              src="images/1-1.png"
+              alt="HAMONIZE Workspace 대화하기"
+            >
+            <img
+              class="workspace-img"
+              data-workspace-screen="2"
+              src="images/1-2.png"
+              alt="HAMONIZE Workspace LLM 관리"
+            >
+            <img
+              class="workspace-img"
+              data-workspace-screen="3"
+              src="images/1-3.png"
+              alt="HAMONIZE Workspace 모니터링"
+            >
+            <img
+              class="workspace-img"
+              data-workspace-screen="4"
+              src="images/1-4.png"
+              alt="HAMONIZE Workspace API 연계"
+            >
+          </div>
+          <div class="screen-switcher" role="group" aria-label="Workspace 화면 전환">
+            <button type="button" class="screen-btn" data-screen-btn="1" aria-pressed="true" onclick="switchWorkspaceScreen(1)">대화하기</button>
+            <button type="button" class="screen-btn" data-screen-btn="2" aria-pressed="false" onclick="switchWorkspaceScreen(2)">LLM 관리</button>
+            <button type="button" class="screen-btn" data-screen-btn="3" aria-pressed="false" onclick="switchWorkspaceScreen(3)">모니터링</button>
+            <button type="button" class="screen-btn" data-screen-btn="4" aria-pressed="false" onclick="switchWorkspaceScreen(4)">레거시 시스템<br>API 연계</button>
+          </div>
+        </div>
+
+        <!-- 우측: 소버린 AI 플랫폼 소개 -->
+        <div class="hero-copy">
+          <span class="eyebrow">Sovereign AI Orchestration Platform</span>
+          <h1 id="intro-heading">폐쇄망에서도 완벽하게 작동하는 유연한 소버린 AI 플랫폼</h1>
+          <p class="hero-lede">
+            하모나이즈(HAMONIZE)는 외부 유출 우려 없는 폐쇄망 환경 구축부터 최신 모델 업그레이드, 다양한 산업 도메인 커스터마이징까지 단일 플랫폼으로 제공하는 엔터프라이즈 AI 솔루션입니다.
+          </p>
+
+          <div class="hero-highlights">
+            <ul class="compact-list">
+              <li><strong>폐쇄망 · 토큰 비용 '0' 운용</strong> — 인터넷망과 완전 분리된 폐쇄망 환경 설치 지원 및 내부 기밀 보안 유지</li>
+              <li><strong>손쉬운 업그레이드</strong> — 특정 LLM이나 에이전트에 종속되지 않고 최신 모델·도구 즉시 반영</li>
+              <li><strong>산업별 유연한 커스터마이징</strong> — 공공·행정, 제조, 의료, 일반 기업 업무 환경에 맞춰 기능 모듈화 적용</li>
+              <li><strong>레거시 시스템 API 연계</strong> — 기존 사내 시스템과 유기적으로 연결되어 실질적인 업무 자동화 구현</li>
+            </ul>
+          </div>
+
+          <div class="hero-actions">
+            <a href="#contact" class="btn-primary">제품 도입 문의하기</a>
+            <a href="#features" class="text-link">6가지 핵심기능 살펴보기 ›</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 2. LLM 변경 및 업그레이드 섹션 (우측 이미지 영역 없음, 모델 선택 2종만 표기) -->
+    <section id="llm-upgrade" class="band alt" aria-labelledby="llm-heading">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Flexible Model Architecture</span>
+          <h2 id="llm-heading">급변하는 AI 시장에 대응하는 손쉬운 LLM 변경 및 업그레이드</h2>
+          <p class="lede">
+            모델 성능 개선이나 신규 모델 출시 시 추가 제품 구매나 시스템 재구축 없이, <br>운영 환경에서 적용 LLM을 즉시 교체·업그레이드할 수 있습니다.
+          </p>
+        </div>
+
+        <div class="llm-panel reveal">
+          <div class="llm-selector-box">
+            <div class="llm-choice-col" role="group" aria-label="적용 LLM 모델 선택">
+              <p class="llm-choice-label">적용 LLM 모델 선택</p>
+              <button type="button" class="llm-option-btn" id="llm-btn-v2" aria-pressed="true" onclick="selectLlmModel('v2')">
+                <span>hamonize-v2(기본 탑재)</span>
+                <span class="llm-option-badge">폐쇄망 기본</span>
+              </button>
+              <button type="button" class="llm-option-btn" id="llm-btn-upgrade" aria-pressed="false" onclick="selectLlmModel('upgrade')">
+                <span>신규 오픈 상용 모델 업그레이드</span>
+                <span class="llm-option-badge">API 연동</span>
+              </button>
+            </div>
+
+            <div class="llm-detail-card" aria-live="polite">
+              <div class="llm-detail-header">
+                <h3 class="llm-detail-title" id="llm-detail-title">hamonize-v2(기본 탑재)</h3>
+                <span class="status-chip" id="llm-detail-status">폐쇄망 독립 구동 가능</span>
+              </div>
+              <ul class="compact-list" id="llm-detail-list">
+                <li><strong>오픈소스 LLM 기본 내장</strong> — 별도 외부 연동 없이 설치 즉시 폐쇄망에서 안정적 운영(손쉬운 변경/업그레이드 가능)</li>
+                <li><strong>토큰 과금 없는 비용 구조</strong> — 대량 문서 분석 및 사내 질의에도 추가 토큰 비용 미발생</li>
+                <li><strong>도메인 특화 용어사전</strong> — 기관·기업 보유 데이터 기반 맞춤형 모델 성능 고도화</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="llm-pillars">
+            <div class="pillar-item">
+              <h3>추가 솔루션 구매 없는 모델 교체</h3>
+              <ul class="compact-list">
+                <li>타사 솔루션처럼 모델 변경 시 별도 제품을 추가 구매할 필요 없음</li>
+                <li>오픈소스 LLM과 상용 LLM을 단일 관리자 환경에서 유연하게 전환</li>
+              </ul>
+            </div>
+            <div class="pillar-item">
+              <h3>기존 RAG · 워크플로우 무중단 유지</h3>
+              <ul class="compact-list">
+                <li>LLM을 업그레이드해도 구축된 문서 청킹·권한 설정·프롬프트 자산 보존</li>
+                <li>업무 부하 및 보안 등급에 따라 내부 모델과 외부 모델 병행 운용</li>
+              </ul>
+            </div>
+            <div class="pillar-item">
+              <h3>MCP · A2A 기반 확장 오케스트레이션</h3>
+              <ul class="compact-list">
+                <li>Agent, Tool, LLM 간 표준 프로토콜 연계로 최신 AI 생태계 즉시 수용</li>
+                <li>신규 기능 모듈 추가 시 기존 레거시 API 연동을 그대로 유지</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 공공기관 및 민간기업 도입 실적 (6개 필수 기관/기업 + 우측 대표 4가지 화면 전환) -->
+    <section id="references" class="band" aria-labelledby="references-heading">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Proven References</span>
+          <h2 id="references-heading">공공기관 및 민간기업 도입 실적</h2>
+          <p class="lede">
+            소개서에만 존재하는 개념 모델이 아닌, 실제 공공 행정·교육·제조·의료 현장에 구축되어 운용 중인 검증된 AI 플랫폼입니다.
+          </p>
+        </div>
+
+        <div class="references-grid">
+          <!-- 좌측: 6대 핵심 도입 실적 (개조식 콤팩트 카드) -->
+          <div class="client-cards reveal">
+            <article class="client-card">
+              <span class="client-sector">공공기관</span>
+              <h3>농정원</h3>
+              <ul class="compact-list">
+                <li>농림수산식품교육문화정보원 '그린대로' 사용자 지원 및 행정 안내 AI 에이전트 구축</li>
+              </ul>
+            </article>
+
+            <article class="client-card">
+              <span class="client-sector">지방자치단체</span>
+              <h3>강진군청</h3>
+              <ul class="compact-list">
+                <li>빈집 관리·리모델링 절차 안내부터 신청서 자동 작성 및 제출 흐름까지 연결하는 행정형 AI 에이전트 구현</li>
+              </ul>
+            </article>
+
+            <article class="client-card">
+              <span class="client-sector">공기업 · 교육</span>
+              <h3>한국수력원자력 인재개발원</h3>
+              <ul class="compact-list">
+                <li>에너지 공공 교육기관 맞춤형 지식 검색 및 업무·교육 지원 소버린 AI 플랫폼 구축</li>
+              </ul>
+            </article>
+
+            <article class="client-card">
+              <span class="client-sector">제조 · 산업</span>
+              <h3>덕원산업</h3>
+              <ul class="compact-list">
+                <li>제조·산업 현장 도메인 데이터 기반 사내 문서 활용 및 업무 효율화 AI 시스템 도입</li>
+              </ul>
+            </article>
+
+            <article class="client-card">
+              <span class="client-sector">민간기업</span>
+              <h3>오리지네이티드</h3>
+              <ul class="compact-list">
+                <li>기업 맞춤형 AI 어시스턴트 및 내부 지식 파이프라인 구축으로 실무 자동화 적용</li>
+              </ul>
+            </article>
+
+            <article class="client-card">
+              <span class="client-sector">의료 · 헬스케어</span>
+              <h3>KYOCERA 건강검진센터</h3>
+              <ul class="compact-list">
+                <li>의료·건강검진 관련 대량 정보 분석 및 정밀 안내를 위한 맞춤형 AI 지원 체계 구축</li>
+              </ul>
+            </article>
+          </div>
+
+          <!-- 우측: 대표 4가지 실적 캡처 이미지 전환 영역 -->
+          <div class="reference-viewer reveal">
+            <div class="reference-viewer-head">
+              <h3>대표 구축 사례 화면</h3>
+              <span class="workspace-label" id="ref-caption">사례 화면 1 / 4</span>
+            </div>
+            <div class="image-stage">
+              <!-- 대표 실적 화면 4개 img 태그의 src 경로를 실제 캡처 이미지로 수정하세요 -->
+              <img
+                class="ref-img is-active"
+                data-ref-screen="1"
+                src="images/greendearo.png"
+                alt="농정원 그린대로"
+              >
+              <img
+                class="ref-img"
+                data-ref-screen="2"
+                src="images/gangjin-chat.png"
+                alt="강진군청 빈집리모델링 지원"
+              >
+              <img
+                class="ref-img"
+                data-ref-screen="3"
+                src="images/power.png"
+                alt="한국수력원자력 인재개발원"
+              >
+              <img
+                class="ref-img"
+                data-ref-screen="4"
+                src="images/dwindust.png"
+                alt="덕원산업"
+              >
+            </div>
+            <div class="screen-switcher" role="group" aria-label="대표 도입 실적 화면 전환">
+              <button type="button" class="screen-btn" data-ref-btn="1" aria-pressed="true" onclick="switchReferenceScreen(1)">농정원 그린대로</button>
+              <button type="button" class="screen-btn" data-ref-btn="2" aria-pressed="false" onclick="switchReferenceScreen(2)">강진군청</button>
+              <button type="button" class="screen-btn" data-ref-btn="3" aria-pressed="false" onclick="switchReferenceScreen(3)">한수원 인재개발원</button>
+              <button type="button" class="screen-btn" data-ref-btn="4" aria-pressed="false" onclick="switchReferenceScreen(4)">덕원산업</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 6가지 핵심기능 (개조식 콤팩트 정리 + 각 기능 캡처 이미지 영역) -->
+    <section id="features" class="band alt" aria-labelledby="features-heading">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Core Differentiators</span>
+          <h2 id="features-heading">타사와 차별되는 6가지 핵심기능</h2>
+          <p class="lede">
+            단순 RAG·LLM 연결 수준을 넘어, 데이터 전처리부터 문서 생성·폼빌더·성능 평가·<br>다중 에이전트 오케스트레이션까지 실무 완결형 기능을 제공합니다.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <!-- 기능 1 -->
+          <article class="feature-card reveal">
+            <div class="feature-img-box">
+              <!-- 기능 1 캡처 이미지 경로(src) 수정 영역 -->
+              <img
+                src="images/9-1graphRAG.png"
+                alt="다양한 청크·검색 옵션 맞춤형 RAG 및 Smart Tune 화면"
+              >
+            </div>
+            <div class="feature-meta">
+              <span class="feature-num">01</span>
+              <h3>다양한 청크·검색 옵션 맞춤형 RAG &amp; Smart Tune</h3>
+            </div>
+            <ul class="compact-list">
+              <li><strong>문서 전처리 · 그래프 RAG</strong> — PDF·엑셀 등 비정형 문서 청킹 및 관계형 지식 검색 지원</li>
+              <li><strong>Smart Tune 자동 최적화</strong> — 마우스 클릭만으로 데이터 특성에 맞는 최적 RAG 설정 구성</li>
+              <li><strong>정확한 출처 표시</strong> — 답변 근거 문서·위치 표기로 할루시네이션 최소화</li>
+            </ul>
+          </article>
+
+          <!-- 기능 2 -->
+          <article class="feature-card reveal">
+            <div class="feature-img-box">
+              <!-- 기능 2 캡처 이미지 경로(src) 수정 영역 -->
+              <img
+                src="images/2-1formbuilder.png"
+                alt="AI 폼빌더 화면"
+              >
+            </div>
+            <div class="feature-meta">
+              <span class="feature-num">02</span>
+              <h3>AI 폼빌더 (문서 기반 자동 양식 생성)</h3>
+            </div>
+            <ul class="compact-list">
+              <li><strong>필드 자동 인식</strong> — HWPX·PDF·DOCX 업로드 시 입력 항목을 자동 추출해 웹 폼 생성</li>
+              <li><strong>공유 링크 즉시 배포</strong> — 설문·자료수집 양식을 이메일·메신저 등으로 간편 배포</li>
+              <li><strong>공공 양식 · RPA 연동</strong> — 질의응답으로 수집한 조건을 신청서 작성·제출 흐름과 연결</li>
+            </ul>
+          </article>
+
+          <!-- 기능 3 -->
+          <article class="feature-card reveal">
+            <div class="feature-img-box">
+              <!-- 기능 3 캡처 이미지 경로(src) 수정 영역 -->
+              <img
+                src="images/2-2AIdocu.png"
+                alt="AI 문서 자동 생성 및 리포트 화면"
+              >
+            </div>
+            <div class="feature-meta">
+              <span class="feature-num">03</span>
+              <h3>AI 문서 자동 생성 &amp; 리포트</h3>
+            </div>
+            <ul class="compact-list">
+              <li><strong>템플릿 기반 작성</strong> — 문서 포맷·템플릿 선택 후 작성 내용을 입력하면 AI가 자동 완성</li>
+              <li><strong>다중 포맷 출력</strong> — HWPX·PDF·DOCX 등 표준 문서 다운로드 및 이메일 발송 지원</li>
+              <li><strong>자동 리포트 확장</strong> — 정례 보고서·분석 리포트 생성 프로세스로 손쉽게 응용</li>
+            </ul>
+          </article>
+
+          <!-- 기능 4 -->
+          <article class="feature-card reveal">
+            <div class="feature-img-box">
+              <!-- 기능 4 캡처 이미지 경로(src) 수정 영역 -->
+              <img
+                src="images/7MCP Assistant-.png"
+                alt="MCP 및 A2A 기반 Assistant, Role 및 Tool 관리 화면"
+              >
+            </div>
+            <div class="feature-meta">
+              <span class="feature-num">04</span>
+              <h3>MCP·A2A Assistant &amp; Tool·Role 오케스트레이션</h3>
+            </div>
+            <ul class="compact-list">
+              <li><strong>Role · Tool 통합 관리</strong> — AI 역할 부여 및 명령 수행용 외부 Tool 체계적 제어</li>
+              <li><strong>MCP · A2A 환경 제공</strong> — 다중 에이전트와 도구를 유기적으로 연계해 최적 응답 도출</li>
+              <li><strong>레거시 API 확장</strong> — 기존 기업·기관 시스템과 API 연동으로 AI 업무 전환 구현</li>
+            </ul>
+          </article>
+
+          <!-- 기능 5 -->
+          <article class="feature-card reveal">
+            <div class="feature-img-box">
+              <!-- 기능 5 캡처 이미지 경로(src) 수정 영역 -->
+              <img
+                src="images/10datalearn.png"
+                alt="답변 품질관리 및 모델 성능 평가 화면"
+              >
+            </div>
+            <div class="feature-meta">
+              <span class="feature-num">05</span>
+              <h3>답변 품질관리 &amp; 데이터셋·모델 성능 평가</h3>
+            </div>
+            <ul class="compact-list">
+              <li><strong>학습 데이터셋 관리</strong> — 도메인 특화 데이터셋 생성·정제 및 파인튜닝 모델 구축</li>
+              <li><strong>모델 성능 평가 도구</strong> — 보정 없는 단순 챗봇과 달리 답변 품질을 정량 평가·개선</li>
+              <li><strong>사용자별 프롬프트 관리</strong> — 직무·부서 목적에 최적화된 프롬프트 체계적 운영</li>
+            </ul>
+          </article>
+
+          <!-- 기능 6 -->
+          <article class="feature-card reveal">
+            <div class="feature-img-box">
+              <!-- 기능 6 캡처 이미지 경로(src) 수정 영역 -->
+              <img
+                src="images/11aireq.png"
+                alt="고객센터 자동 답변 및 맞춤형 AI 챗봇 화면"
+              >
+            </div>
+            <div class="feature-meta">
+              <span class="feature-num">06</span>
+              <h3>대화형 고객센터 &amp; 커스터마이징 AI 챗봇</h3>
+            </div>
+            <ul class="compact-list">
+              <li><strong>게시판 자동 답변</strong> — 고객센터·민원 게시판 문의글 분석 및 즉각적인 초안·자동 응답</li>
+              <li><strong>자유로운 UI 디자인 변경</strong> — 도입 기관·기업 브랜드 가이드에 맞춘 챗봇 화면 커스터마이징</li>
+              <li><strong>멀티모달 업무 지원</strong> — 웹검색, 이미지 분석, OCR, 음성(STT) 처리 등 복합 입력 지원</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 강력한 보안과 모니터링 (보안관리 설정 좌측 이미지 영역 없음) -->
+    <section id="security" class="band pure" aria-labelledby="security-heading">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Enterprise Security &amp; Governance</span>
+          <h2 id="security-heading">강력한 보안 가드레일과 실시간 통합 모니터링</h2>
+          <p class="lede">
+            민감한 기관·기업 데이터 보호를 위한 PII 가드레일과 SafeGuard 보안정책, <br>그리고 전산·운영 관리자를 위한 실시간 통합 관제 환경을 제공합니다.
+          </p>
+        </div>
+
+        <div class="security-pillars reveal">
+          <article class="security-card">
+            <div class="security-card-head">
+              <i data-lucide="shield-check" aria-hidden="true"></i>
+              <h3>PII 보안 가드레일</h3>
+            </div>
+            <ul class="compact-list">
+              <li>질의 및 문서 내 주민번호·연락처·계좌 등 개인정보 자동 탐지</li>
+              <li>LLM 전달 전 민감 정보 마스킹·차단으로 외부 유출 원천 방지</li>
+            </ul>
+          </article>
+
+          <article class="security-card">
+            <div class="security-card-head">
+              <i data-lucide="lock" aria-hidden="true"></i>
+              <h3>SafeGuard 보안정책 &amp; 정책 테스트</h3>
+            </div>
+            <ul class="compact-list">
+              <li>유해 질의, 프롬프트 인젝션, 기밀 유출 패턴 차단 정책 수립</li>
+              <li>실제 적용 전 관리 화면 내 정책 테스트 도구로 동작 사전 검증</li>
+            </ul>
+          </article>
+
+          <article class="security-card">
+            <div class="security-card-head">
+              <i data-lucide="key-round" aria-hidden="true"></i>
+              <h3>권한별 접근 통제 (RBAC) &amp; 감사</h3>
+            </div>
+            <ul class="compact-list">
+              <li>공용 폴더 · 개인 폴더 문서 정보 접근 권한 세분화 통제</li>
+              <li>전체 질의·응답 및 시스템 변경 이력 감사 로그 추적 제공</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- 좌측 이미지 영역 없이 바로 통합 모니터링 및 SafeGuard 정책 테스트 인터랙션 제공 -->
+        <div class="governance-console reveal">
+          <div class="console-tabs" role="tablist" aria-label="보안 및 모니터링 기능 상세">
+            <button type="button" class="console-tab-btn" id="tab-btn-monitor" role="tab" aria-selected="true" aria-controls="tab-panel-monitor" onclick="switchGovernanceTab('monitor')">실시간 통합 모니터링 항목</button>
+            <button type="button" class="console-tab-btn" id="tab-btn-policy" role="tab" aria-selected="false" aria-controls="tab-panel-policy" onclick="switchGovernanceTab('policy')">SafeGuard 정책 테스트 미리보기</button>
+          </div>
+
+          <div class="console-panel is-active" id="tab-panel-monitor" role="tabpanel" aria-labelledby="tab-btn-monitor">
+            <div class="monitor-grid">
+              <div class="monitor-tile">
+                <div class="monitor-tile-title"><span>시스템 상태</span><span class="monitor-dot" aria-hidden="true"></span></div>
+                <p>서버 CPU·GPU·메모리 자원 가용성 및 서비스 가동 상태 실시간 확인</p>
+              </div>
+              <div class="monitor-tile">
+                <div class="monitor-tile-title"><span>시스템 로그</span><span class="monitor-dot" aria-hidden="true"></span></div>
+                <p>플랫폼 오케스트레이션, 문서 인덱싱, 오류 및 접근 감사 로그 통합 조회</p>
+              </div>
+              <div class="monitor-tile">
+                <div class="monitor-tile-title"><span>LLM 사용량 (토큰)</span><span class="monitor-dot" aria-hidden="true"></span></div>
+                <p>모델별 입력·출력 토큰 소비 추이 및 부서·사용자별 이용 현황 집계</p>
+              </div>
+              <div class="monitor-tile">
+                <div class="monitor-tile-title"><span>대화 통계</span><span class="monitor-dot" aria-hidden="true"></span></div>
+                <p>기간별 질의 건수, 주요 업무 주제, 응답 처리 흐름 분석 리포트</p>
+              </div>
+              <div class="monitor-tile">
+                <div class="monitor-tile-title"><span>API 사용 현황</span><span class="monitor-dot" aria-hidden="true"></span></div>
+                <p>레거시 시스템 연계 API 호출량, 응답 속도 및 상태 코드 추적</p>
+              </div>
+              <div class="monitor-tile">
+                <div class="monitor-tile-title"><span>FLOP 사용량</span><span class="monitor-dot" aria-hidden="true"></span></div>
+                <p>AI 모델 추론·연산 부하 모니터링으로 인프라 용량 계획 최적화</p>
+              </div>
+              <div class="monitor-tile">
+                <div class="monitor-tile-title"><span>보안 정보 관제</span><span class="monitor-dot" aria-hidden="true"></span></div>
+                <p>PII 탐지 건수, SafeGuard 정책 차단 이력 및 이상 접근 경보 제공</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="console-panel" id="tab-panel-policy" role="tabpanel" aria-labelledby="tab-btn-policy">
+            <div class="policy-sim">
+              <div class="policy-presets" role="group" aria-label="보안 정책 테스트 시나리오">
+                <button type="button" class="policy-preset-btn" data-policy="pii" aria-pressed="true" onclick="runPolicyTest('pii')">시나리오 1: 개인정보(PII) 포함 질의</button>
+                <button type="button" class="policy-preset-btn" data-policy="rbac" aria-pressed="false" onclick="runPolicyTest('rbac')">시나리오 2: 미인가 공용문서 접근 요청</button>
+                <button type="button" class="policy-preset-btn" data-policy="normal" aria-pressed="false" onclick="runPolicyTest('normal')">시나리오 3: 정상 인가 업무 질의</button>
+              </div>
+              <div class="policy-result-box is-masked" id="policy-result-box" aria-live="polite">
+                <span class="policy-verdict" id="policy-verdict">PII 가드레일 작동 — 민감정보 마스킹 후 안전 처리</span>
+                <p class="policy-detail" id="policy-detail">
+                  입력 문장에서 주민등록번호·휴대전화번호 패턴이 탐지되어 자동 비식별화 처리되었으며, 보안 감사 로그에 탐지 이력이 기록되었습니다.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 하단 Contact Us 입력 폼 -->
+    <section id="contact" class="band alt" aria-labelledby="contact-heading">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Contact Us</span>
+          <h2 id="contact-heading">제품 도입 문의 및 소개자료 요청</h2>
+          <p class="lede">
+            기관·기업 환경에 최적화된 소버린 AI 플랫폼 구축 방안과 상세 소개자료를 안내해 드립니다.
+          </p>
+        </div>
+
+        <div class="contact-card reveal">
+          <form class="contact-form" id="contact-form" onsubmit="handleContactSubmit(event)" novalidate>
+            <div class="form-field">
+              <label for="contact-title">제목</label>
+              <input type="text" id="contact-title" name="title" placeholder="예: 폐쇄망 소버린 AI 플랫폼 구축 문의 및 소개자료 요청" required>
+              <p class="field-error" id="err-title"></p>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="contact-author">작성자</label>
+                <input type="text" id="contact-author" name="author" placeholder="성함 및 소속 기관/기업명" required>
+                <p class="field-error" id="err-author"></p>
+              </div>
+              <div class="form-field">
+                <label for="contact-email">연락처 (Email)</label>
+                <input type="email" id="contact-email" name="email" placeholder="example@organization.co.kr" required>
+                <p class="field-error" id="err-email"></p>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="contact-content">내용 (제품 문의, 소개자료 요청 등)</label>
+              <textarea id="contact-content" name="content" rows="5" placeholder="도입 환경(폐쇄망/인터넷망), 관심 기능, 소개자료 요청 사항 등을 자유롭게 작성해 주세요." required></textarea>
+              <p class="field-error" id="err-content"></p>
+            </div>
+
+            <div class="form-actions">
+              <p class="form-helper">모든 항목 입력 후 문의를 접수하시면 입력 내용을 즉시 확인하실 수 있습니다.</p>
+              <button type="submit" class="btn-primary">문의 접수하기</button>
+            </div>
+          </form>
+
+          <div class="contact-success" id="contact-success" role="status" aria-live="polite">
+            <h3>
+              <i data-lucide="check-circle-2" aria-hidden="true"></i>
+              <span>문의 내용이 정상적으로 작성·접수되었습니다</span>
+            </h3>
+            <p id="contact-summary"></p>
+            <div>
+              <button type="button" class="btn-secondary" onclick="resetContactForm()">새 문의 작성하기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 맨 하단 푸터: 좌측 'HAMONIZE' 텍스트 및 저작권 문구 -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="footer-brand">HAMONIZE</span>
+        <p class="footer-copy">Copyright © 2026 HAMONIZE. All rights reserved.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#intro">소개</a>
+        <a href="#features">6가지 핵심기능</a>
+        <a href="#contact">Contact Us</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 1. 첫 번째 섹션 좌측 Workspace 4개 화면 전환
+    function switchWorkspaceScreen(screenNumber) {
+      const imgs = document.querySelectorAll('.workspace-img');
+      const btns = document.querySelectorAll('[data-screen-btn]');
+      imgs.forEach(function (img) {
+        if (Number(img.getAttribute('data-workspace-screen')) === screenNumber) {
+          img.classList.add('is-active');
+        } else {
+          img.classList.remove('is-active');
+        }
+      });
+      btns.forEach(function (btn) {
+        const isSelected = Number(btn.getAttribute('data-screen-btn')) === screenNumber;
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      });
+    }
+
+    // 2. LLM 변경 및 업그레이드 모델 선택 (2종)
+    const LLM_DATA = {
+      v2: {
+        title: `hamonize-v2(기본 탑재)`,
+        status: `폐쇄망 독립 구동 가능`,
+        items: [
+          `<strong>오픈소스 LLM 기본 내장</strong> — 별도 외부 연동 없이 설치 즉시 폐쇄망에서 안정적 운영`,
+          `<strong>토큰 과금 없는 비용 구조</strong> — 대량 문서 분석 및 사내 질의에도 추가 토큰 비용 미발생`,
+          `<strong>도메인 특화 용어사전</strong> — 기관·기업 보유 데이터 기반 맞춤형 모델 성능 고도화`
+        ]
+      },
+      upgrade: {
+        title: `신규 오픈 상용 모델 업그레이드`,
+        status: `API Key 등록 즉시 전환`,
+        items: [
+          `<strong>최신 상용 LLM 즉시 적용</strong> — 상용 모델 API Key 등록만으로 신규 모델 성능 바로 활용`,
+          `<strong>기존 자산 무손실 유지</strong> — 이미 구축한 RAG 청킹, 프롬프트, 권한 체계 수정 없이 전환`,
+          `<strong>업무별 하이브리드 선택</strong> — 고난이도 추론 업무와 일반 내부 검색에 모델 이원화 적용`
+        ]
+      }
+    };
+
+    function selectLlmModel(modelKey) {
+      const data = LLM_DATA[modelKey];
+      if (!data) return;
+
+      const btnV2 = document.getElementById('llm-btn-v2');
+      const btnUp = document.getElementById('llm-btn-upgrade');
+      if (btnV2) btnV2.setAttribute('aria-pressed', modelKey === 'v2' ? 'true' : 'false');
+      if (btnUp) btnUp.setAttribute('aria-pressed', modelKey === 'upgrade' ? 'true' : 'false');
+
+      const titleEl = document.getElementById('llm-detail-title');
+      const statusEl = document.getElementById('llm-detail-status');
+      const listEl = document.getElementById('llm-detail-list');
+      if (titleEl) titleEl.textContent = data.title;
+      if (statusEl) statusEl.textContent = data.status;
+      if (listEl) {
+        listEl.innerHTML = data.items.map(function (item) {
+          return `<li>${item}</li>`;
+        }).join('');
+      }
+    }
+
+    // 3. 공공/민간 도입 실적 우측 대표 4개 화면 전환
+    function switchReferenceScreen(screenNumber) {
+      const imgs = document.querySelectorAll('.ref-img');
+      const btns = document.querySelectorAll('[data-ref-btn]');
+      const caption = document.getElementById('ref-caption');
+      imgs.forEach(function (img) {
+        if (Number(img.getAttribute('data-ref-screen')) === screenNumber) {
+          img.classList.add('is-active');
+        } else {
+          img.classList.remove('is-active');
+        }
+      });
+      btns.forEach(function (btn) {
+        const isSelected = Number(btn.getAttribute('data-ref-btn')) === screenNumber;
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      });
+      if (caption) {
+        caption.textContent = `사례 화면 ${screenNumber} / 4`;
+      }
+    }
+
+    // 4. 보안 및 모니터링 탭 전환 & SafeGuard 정책 테스트 미리보기
+    function switchGovernanceTab(tabKey) {
+      const monitorBtn = document.getElementById('tab-btn-monitor');
+      const policyBtn = document.getElementById('tab-btn-policy');
+      const monitorPanel = document.getElementById('tab-panel-monitor');
+      const policyPanel = document.getElementById('tab-panel-policy');
+
+      const isMonitor = tabKey === 'monitor';
+      if (monitorBtn) monitorBtn.setAttribute('aria-selected', isMonitor ? 'true' : 'false');
+      if (policyBtn) policyBtn.setAttribute('aria-selected', isMonitor ? 'false' : 'true');
+      if (monitorPanel) monitorPanel.classList.toggle('is-active', isMonitor);
+      if (policyPanel) policyPanel.classList.toggle('is-active', !isMonitor);
+    }
+
+    const POLICY_SCENARIOS = {
+      pii: {
+        boxClass: `is-masked`,
+        verdict: `PII 가드레일 작동 — 민감정보 마스킹 후 안전 처리`,
+        detail: `입력 문장에서 주민등록번호·휴대전화번호 패턴이 탐지되어 자동 비식별화 처리되었으며, 보안 감사 로그에 탐지 이력이 기록되었습니다.`
+      },
+      rbac: {
+        boxClass: `is-blocked`,
+        verdict: `SafeGuard & RBAC 차단 — 미인가 문서 접근 거부`,
+        detail: `요청 계정에 할당되지 않은 공용·개인 폴더 문서 참조 시도가 차단되었습니다. 권한별 접근 통제 정책에 따라 관련 내용은 응답에서 제외됩니다.`
+      },
+      normal: {
+        boxClass: `is-allowed`,
+        verdict: `정책 검증 통과 — 인가된 RAG 문서 근거 기반 응답 생성`,
+        detail: `PII 위험 요소가 없고 접근 권한이 확인된 문서 범위 내에서 검색을 수행하여 출처와 함께 정확한 답변을 반환합니다.`
+      }
+    };
+
+    function runPolicyTest(scenarioKey) {
+      const scenario = POLICY_SCENARIOS[scenarioKey];
+      if (!scenario) return;
+
+      const btns = document.querySelectorAll('.policy-preset-btn');
+      btns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-policy') === scenarioKey ? 'true' : 'false');
+      });
+
+      const box = document.getElementById('policy-result-box');
+      const verdict = document.getElementById('policy-verdict');
+      const detail = document.getElementById('policy-detail');
+      if (box) {
+        box.classList.remove('is-masked', 'is-blocked', 'is-allowed');
+        box.classList.add(scenario.boxClass);
+      }
+      if (verdict) verdict.textContent = scenario.verdict;
+      if (detail) detail.textContent = scenario.detail;
+    }
+
+    // 5. Contact Us 입력 폼 검증 및 인라인 접수 확인
+    function clearFieldError(inputId, errorId) {
+      const input = document.getElementById(inputId);
+      const err = document.getElementById(errorId);
+      if (input) input.removeAttribute('aria-invalid');
+      if (err) err.textContent = ``;
+    }
+
+    function setFieldError(inputId, errorId, message) {
+      const input = document.getElementById(inputId);
+      const err = document.getElementById(errorId);
+      if (input) input.setAttribute('aria-invalid', 'true');
+      if (err) err.textContent = message;
+    }
+
+  async function handleContactSubmit(event) {
+    if (event) event.preventDefault();
+
+    var formEl = document.getElementById('contact-form');
+    var titleEl = document.getElementById('contact-title') || document.getElementById('contact-subject') || document.querySelector('#contact-form input[type="text"]');
+    var authorEl = document.getElementById('contact-author');
+    var emailEl = document.getElementById('contact-email') || document.querySelector('#contact-form input[type="email"]');
+    var msgEl = document.getElementById('contact-message') || document.querySelector('#contact-form textarea');
+    var feedbackEl = document.getElementById('contact-status') || document.getElementById('contact-feedback') || document.getElementById('form-feedback');
+    var submitBtn = document.querySelector('#contact-form button[type="submit"]');
+
+    if (!titleEl || !authorEl || !emailEl || !msgEl) {
+      alert('입력 칸을 찾을 수 없습니다. (제목/작성자/이메일/내용 중 누락)');
+      return false;
+    }
+
+    var baseFeedbackClass = (feedbackEl && feedbackEl.id === 'contact-status') ? 'status-banner' : 'form-feedback';
+
+    function showMessage(type, text) {
+      if (feedbackEl) {
+        var typeClass = (type === 'success') ? 'visible is-visible success is-success' : 'visible is-visible error is-error';
+        feedbackEl.className = baseFeedbackClass + ' ' + typeClass;
+        feedbackEl.textContent = text;
+      } else {
+        alert(text);
+      }
+    }
+
+    [titleEl, authorEl, emailEl, msgEl].forEach(function (el) {
+      el.classList.remove('is-error');
+    });
+    if (feedbackEl) {
+      feedbackEl.className = baseFeedbackClass;
+      feedbackEl.textContent = '';
+    }
+
+    var titleVal = titleEl.value.trim();
+    var authorVal = authorEl.value.trim();
+    var emailVal = emailEl.value.trim();
+    var msgVal = msgEl.value.trim();
+
+    if (!titleVal) {
+      titleEl.classList.add('is-error');
+      showMessage('error', '제목을 입력해 주세요. (예: 제품 문의 또는 소개자료 요청)');
+      titleEl.focus();
+      return false;
+    }
+
+    if (!authorVal) {
+      authorEl.classList.add('is-error');
+      showMessage('error', '작성자 성함 또는 소속 기관·기업명을 입력해 주세요.');
+      authorEl.focus();
+      return false;
+    }
+
+    var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailVal || !emailPattern.test(emailVal)) {
+      emailEl.classList.add('is-error');
+      showMessage('error', '올바른 연락처(Email) 형식을 입력해 주세요. (예: name@company.co.kr)');
+      emailEl.focus();
+      return false;
+    }
+
+    if (!msgVal || msgVal.length < 5) {
+      msgEl.classList.add('is-error');
+      showMessage('error', '문의 내용을 5자 이상 구체적으로 입력해 주세요.');
+      msgEl.focus();
+      return false;
+    }
+
+    var GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSczsn5E_dHmU7LnrN02bZzIlMg48diewYqxSD07622YKk7e6A/formResponse';
+
+    var params = new URLSearchParams();
+    params.append('entry.558099895', titleVal);   // 문의 제목
+    params.append('entry.1276018828', authorVal); // 작성자 정보
+    params.append('entry.1628959790', emailVal);  // 연락처 정보(Email)
+    params.append('entry.1024924420', msgVal);    // 문의 내용
+
+    try {
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '전송 중...';
+      }
+
+      await fetch(GOOGLE_FORM_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: params.toString()
+      });
+
+      showMessage('success', authorVal + '님의 문의가 정상적으로 접수되었습니다. 담당자가 기재하신 이메일(' + emailVal + ')로 안내해 드리겠습니다.');
+      if (formEl) formEl.reset();
+    } catch (err) {
+      showMessage('error', '전송 중 오류가 발생했습니다. 잠시 후 다시 시도하시거나 안내된 이메일(taeeunp@gmail.com)로 직접 문의해 주세요.');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '문의 접수하기';
+      }
+    }
+
+    return false;
+  }
+// 여기까지
+
+    function resetContactForm() {
+      const formEl = document.getElementById('contact-form');
+      const successEl = document.getElementById('contact-success');
+      if (formEl) {
+        formEl.reset();
+        formEl.style.display = 'grid';
+      }
+      if (successEl) successEl.classList.remove('is-visible');
+      clearFieldError('contact-title', 'err-title');
+      clearFieldError('contact-author', 'err-author');
+      clearFieldError('contact-email', 'err-email');
+      clearFieldError('contact-content', 'err-content');
+    }
+
+    // 6. 스크롤 리빌 & Lucide 아이콘 초기화
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      const revealTargets = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(function (entries, obs) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-revealed');
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+
+        revealTargets.forEach(function (el) {
+          observer.observe(el);
+        });
+      } else {
+        revealTargets.forEach(function (el) {
+          el.classList.add('is-revealed');
+        });
+      }
+    });
+  </script>
+</body>
+</html>
